@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Proyectos fotovoltaicos realizados por Arpam Solar en Cataluña. Instalaciones reales para hogares y empresas. Más de 50 proyectos completados." />
+  <title>Proyectos | Arpam Solar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --solar: #F5A623;
+      --solar-light: #FFD580;
+      --bg: #050505;
+      --surface: #0E0E0E;
+      --border: rgba(255,255,255,0.07);
+      --text: #F0EDE6;
+      --muted: #888;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    .cursor { width: 10px; height: 10px; background: var(--solar); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; }
+    .cursor-ring { width: 36px; height: 36px; border: 1.5px solid var(--solar); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998; opacity: 0.5; }
+
+    /* HEADER */
+    header {
+      position: fixed; top: 0; width: 100%;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 22px 52px; z-index: 1000;
+      transition: background 0.4s, padding 0.4s;
+    }
+    header.scrolled {
+      background: rgba(5,5,5,0.92);
+      backdrop-filter: blur(18px);
+      padding: 14px 52px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-family: 'Oxanium', sans-serif; font-size: 22px; letter-spacing: 4px; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 10px; }
+    .logo-dot { width: 8px; height: 8px; background: var(--solar); border-radius: 50%; box-shadow: 0 0 10px var(--solar); animation: pulse-dot 2s infinite; }
+    @keyframes pulse-dot { 0%,100% { transform: scale(1); } 50% { transform: scale(1.6); opacity: 0.5; } }
+    nav { display: flex; gap: 36px; }
+    nav a { color: rgba(255,255,255,0.55); text-decoration: none; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; transition: color 0.3s; position: relative; }
+    nav a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--solar); transition: width 0.3s; }
+    nav a:hover { color: var(--solar); }
+    nav a:hover::after { width: 100%; }
+
+    /* HERO */
+    .hero {
+      height: 70vh;
+      display: flex; align-items: flex-end;
+      padding: 80px 60px;
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: 
+        radial-gradient(ellipse 80% 60% at 80% 50%, rgba(213,219,227,0.06) 0%, transparent 60%),
+        linear-gradient(135deg, #050505 0%, #0a0800 100%);
+    }
+    .hero-grid-lines {
+      position: absolute; inset: 0;
+      background-image: 
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse 80% 80% at 80% 50%, black 0%, transparent 70%);
+      opacity: 0.4;
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 900px; }
+    .hero-eyebrow { font-size: 11px; letter-spacing: 5px; text-transform: uppercase; color: var(--solar); margin-bottom: 20px; display: block; }
+    .hero-title {
+      font-family: 'Oxanium', sans-serif;
+      font-size: clamp(60px, 10vw, 120px);
+      line-height: 0.92; letter-spacing: 2px;
+      animation: hero-in 1s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @keyframes hero-in { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+    .hero-sub { font-size: 16px; color: var(--muted); margin-top: 20px; font-weight: 300; max-width: 500px; line-height: 1.6; }
+
+    /* FILTER */
+    .filter-bar {
+      padding: 40px 60px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .filter-label { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-right: 16px; }
+    .filter-btn {
+      padding: 8px 22px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+      cursor: pointer; transition: all 0.25s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--solar);
+      color: var(--solar);
+    }
+
+    /* PROJECTS GRID */
+    .projects-section { padding: 80px 60px 140px; max-width: 1400px; margin: 0 auto; }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 60px 80px;
+    }
+
+    .project-card {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.7s cubic-bezier(0.22,1,0.36,1), transform 0.7s cubic-bezier(0.22,1,0.36,1);
+    }
+    .project-card.visible { opacity: 1; transform: none; }
+    .project-card.hidden { display: none; }
+
+    /* IMAGEN CON GALERÍA */
+    .project-gallery {
+      position: relative;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .gallery-slides { display: flex; height: 100%; transition: transform 0.5s cubic-bezier(0.22,1,0.36,1); }
+    .gallery-slide {
+      flex: 0 0 100%;
+      height: 100%;
+    }
+    .gallery-slide img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: brightness(0.9);
+      transition: filter 0.4s, transform 0.6s;
+    }
+    .project-gallery:hover .gallery-slide img { filter: brightness(1); transform: scale(1.03); }
+
+    /* GALERÍA CONTROLS */
+    .gallery-nav {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px;
+      opacity: 0; transition: opacity 0.3s;
+      z-index: 2;
+    }
+    .project-gallery:hover .gallery-nav { opacity: 1; }
+    .gallery-btn {
+      width: 40px; height: 40px;
+      background: rgba(0,0,0,0.7);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: white; cursor: pointer; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.25s;
+    }
+    .gallery-btn:hover { background: var(--solar); color: #000; border-color: var(--solar); }
+
+    /* DOTS */
+    .gallery-dots {
+      position: absolute; bottom: 14px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; gap: 6px; z-index: 2;
+    }
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      cursor: pointer; transition: all 0.25s;
+    }
+    .dot.active { background: var(--solar); transform: scale(1.3); }
+
+    /* BADGE */
+    .project-badge {
+      position: absolute; top: 16px; left: 16px;
+      background: rgba(0,0,0,0.8);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      padding: 6px 14px;
+      font-size: 11px; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--solar);
+      z-index: 2;
+    }
+
+    /* PROJECT INFO */
+    .project-meta {
+      display: flex; align-items: center; gap: 16px; margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .project-type {
+      font-size: 11px; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--solar);
+    }
+    .project-power {
+      font-family: 'Oxanium', sans-serif;
+      font-size: 15px; letter-spacing: 2px;
+      color: rgba(255,255,255,0.35);
+      border-left: 1px solid var(--border);
+      padding-left: 16px;
+    }
+    .project-card h3 {
+      font-family: 'Oxanium', sans-serif;
+      font-size: 30px; letter-spacing: 1px;
+      line-height: 1.1; margin-bottom: 14px;
+      transition: color 0.3s;
+    }
+    .project-card:hover h3 { color: var(--solar); }
+    .project-card p {
+      font-size: 14px; color: var(--muted);
+      line-height: 1.75; font-weight: 300;
+    }
+
+    /* TAGS */
+    .project-tags {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px;
+    }
+    .tag {
+      font-size: 11px; letter-spacing: 1.5px;
+      text-transform: uppercase; color: rgba(255,255,255,0.35);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+    }
+
+    /* CTA */
+    .cta-section {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 120px 60px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(213,219,227,0.06) 0%, transparent 70%);
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+    }
+    .cta-section h2 {
+      font-family: 'Oxanium', sans-serif;
+      font-size: clamp(48px, 7vw, 90px);
+      line-height: 0.95; margin-bottom: 24px; position: relative;
+    }
+    .cta-section p { font-size: 16px; color: var(--muted); margin-bottom: 50px; font-weight: 300; }
+    .btn-primary { padding: 15px 40px; background: var(--solar); color: #000; text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; transition: all 0.3s; display: inline-block; }
+    .btn-primary:hover { background: var(--solar-light); transform: translateY(-2px); box-shadow: 0 16px 40px rgba(213,219,227,0.3); }
+
+    /* FOOTER */
+    footer { background: var(--surface); border-top: 1px solid var(--border); padding: 60px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 30px; }
+    .footer-logo { font-family: 'Oxanium', sans-serif; font-size: 20px; letter-spacing: 4px; display: flex; align-items: center; gap: 10px; }
+    .footer-links-list { display: flex; gap: 30px; flex-wrap: wrap; }
+    .footer-links-list a { font-size: 13px; color: var(--muted); text-decoration: none; transition: color 0.3s; }
+    .footer-links-list a:hover { color: var(--solar); }
+    .footer-copy { font-size: 12px; color: rgba(255,255,255,0.25); width: 100%; text-align: center; padding-top: 30px; border-top: 1px solid var(--border); margin-top: 10px; }
+
+    /* REVEAL */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s cubic-bezier(0.22,1,0.36,1), transform 0.8s cubic-bezier(0.22,1,0.36,1); }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 900px) {
+      header { padding: 18px 24px; }
+      header.scrolled { padding: 12px 24px; }
+      .hero { padding: 80px 24px 50px; height: auto; padding-top: 120px; }
+      .filter-bar { padding: 30px 24px; }
+      .projects-section { padding: 50px 24px 100px; }
+      .projects-grid { grid-template-columns: 1fr; gap: 50px; }
+      .cta-section { padding: 80px 24px; }
+      footer { padding: 40px 24px; flex-direction: column; align-items: flex-start; }
+      nav { gap: 20px; }
+    }
+
+    /* HAMBURGER */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; background: none; border: none; padding: 4px; z-index: 1001;
+    }
+    .hamburger span { width: 24px; height: 1.5px; background: var(--text); transition: all 0.3s; display: block; }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(4.5px, 4.5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(4.5px, -4.5px); }
+    .mobile-menu {
+      display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(5,5,5,0.97); z-index: 999;
+      flex-direction: column; align-items: center; justify-content: center; gap: 40px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: 'Oxanium', sans-serif; font-size: 48px; letter-spacing: 4px;
+      color: var(--text); text-decoration: none; transition: color 0.3s;
+    }
+    .mobile-menu a:hover { color: var(--solar); }
+    @media (max-width: 900px) { nav { display: none; } .hamburger { display: flex; } }
+    /* WHATSAPP FLOTANTE */
+    .whatsapp-float {
+      position: fixed; bottom: 28px; right: 28px; z-index: 8888;
+      display: flex; align-items: center; gap: 12px; text-decoration: none;
+      animation: wa-in 0.8s 2s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes wa-in { from { opacity:0; transform:scale(0.5) translateY(20px); } to { opacity:1; transform:scale(1) translateY(0); } }
+    .wa-label {
+      background: rgba(5,5,5,0.9); border: 1px solid rgba(37,211,102,0.3);
+      backdrop-filter: blur(12px); color: #fff; font-size: 13px; font-weight: 500;
+      border-radius: 6px; max-width: 0; opacity: 0; overflow: hidden;
+      white-space: nowrap; height: 44px; display: flex; align-items: center;
+      transition: max-width 0.4s, opacity 0.4s, padding 0.4s; padding: 0;
+    }
+    .whatsapp-float:hover .wa-label { max-width: 280px; opacity: 1; padding: 0 14px; }
+    .wa-btn {
+      width: 58px; height: 58px; background: #25D366; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+      transition: transform 0.3s, box-shadow 0.3s;
+      animation: wa-pulse 3s 3s ease infinite;
+    }
+    @keyframes wa-pulse {
+      0%  { box-shadow: 0 4px 20px rgba(37,211,102,0.4), 0 0 0 0 rgba(37,211,102,0.3); }
+      70% { box-shadow: 0 4px 20px rgba(37,211,102,0.4), 0 0 0 14px rgba(37,211,102,0); }
+      100%{ box-shadow: 0 4px 20px rgba(37,211,102,0.4), 0 0 0 0 rgba(37,211,102,0); }
+    }
+    .whatsapp-float:hover .wa-btn { transform: scale(1.1); box-shadow: 0 8px 30px rgba(37,211,102,0.5); }
+    .wa-btn svg { width: 30px; height: 30px; }
+    @media (max-width: 600px) { .whatsapp-float { bottom:20px; right:20px; } .wa-btn { width:52px; height:52px; } }
+  </style>
+<link rel="icon" type="image/png" href="icon-512.png"><link rel="apple-touch-icon" href="icon-512.png"><link rel="stylesheet" href="tema.css">
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<header id="header">
+  <a href="index.html" class="logo"><img src="logo-arpam.png" alt="Arpam Solar"></a>
+  <nav>
+    <a href="index.html">Inicio</a>
+    <a href="servicios.html">Servicios</a>
+    <a href="proyectos.html">Proyectos</a>
+    
+  </nav>
+  <button class="hamburger" id="hamburger" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="closeMobileMenu()">Inicio</a>
+  <a href="servicios.html" onclick="closeMobileMenu()">Servicios</a>
+  <a href="proyectos.html" onclick="closeMobileMenu()">Proyectos</a>
+  
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-content">
+    <span class="hero-eyebrow">Portfolio</span>
+    <h1 class="hero-title">Proyectos<br>Realizados</h1>
+    <p class="hero-sub">Instalaciones fotovoltaicas reales que generan ahorro, eficiencia y sostenibilidad, y puntos de recarga para vehículos eléctricos e híbridos.</p>
+  </div>
+</section>
+
+<!-- FILTERS -->
+<div class="filter-bar">
+  <span class="filter-label">Filtrar</span>
+  <button class="filter-btn active" data-filter="all">Todos</button>
+  <button class="filter-btn" data-filter="solar">Solar</button>
+  <button class="filter-btn" data-filter="cargadores">Cargadores EV</button>
+  <button class="filter-btn" data-filter="residencial">Residencial</button>
+  <button class="filter-btn" data-filter="industrial">Industrial</button>
+  <button class="filter-btn" data-filter="baterias">Con baterías</button>
+</div>
+
+<!-- PROJECTS -->
+<section class="projects-section">
+  <div class="projects-grid" id="projectsGrid">
+
+    <!-- PROYECTO 1 -->
+    <div class="project-card" data-category="solar residencial">
+      <div class="project-gallery">
+        <div class="gallery-slides" id="slides-1">
+          <div class="gallery-slide"><img src="proyecto1.jpg" alt="Vivienda Castellvell 1" onerror="this.parentElement.style.background='#1a1a0a'"></div>
+          <!-- Añade más imágenes aquí: -->
+          <!-- <div class="gallery-slide"><img src="proyecto1b.jpg" alt="Vivienda Castellvell 2"></div> -->
+          <!-- <div class="gallery-slide"><img src="proyecto1c.jpg" alt="Vivienda Castellvell 3"></div> -->
+        </div>
+        <div class="gallery-nav">
+          <button class="gallery-btn" onclick="prevSlide('1')">‹</button>
+          <button class="gallery-btn" onclick="nextSlide('1')">›</button>
+        </div>
+        <div class="gallery-dots" id="dots-1"></div>
+        <span class="project-badge">12 kWp</span>
+      </div>
+      <div class="project-meta">
+        <span class="project-type">Residencial</span>
+        <span class="project-power">12 kWp</span>
+      </div>
+      <h3>Vivienda unifamiliar en Castellvell del Camp</h3>
+      <p>Instalación solar con 20 paneles fotovoltaicos e inversor de 12 kW, diseñada para autoconsumo combinado con red eléctrica, optimizada para maximizar el ahorro energético anual.</p>
+      <div class="project-tags">
+        <span class="tag">Autoconsumo</span>
+        <span class="tag">Red eléctrica</span>
+        <span class="tag">20 paneles</span>
+      </div>
+    </div>
+
+    <!-- PROYECTO 2 -->
+    <div class="project-card" data-category="solar residencial baterias">
+      <div class="project-gallery">
+        <div class="gallery-slides" id="slides-2">
+          <div class="gallery-slide"><img src="proyecto2.jpg" alt="Vivienda Reus 1" onerror="this.parentElement.style.background='#1a1a0a'"></div>
+          <!-- <div class="gallery-slide"><img src="proyecto2b.jpg" alt="Vivienda Reus 2"></div> -->
+        </div>
+        <div class="gallery-nav">
+          <button class="gallery-btn" onclick="prevSlide('2')">‹</button>
+          <button class="gallery-btn" onclick="nextSlide('2')">›</button>
+        </div>
+        <div class="gallery-dots" id="dots-2"></div>
+        <span class="project-badge">6 kWp</span>
+      </div>
+      <div class="project-meta">
+        <span class="project-type">Residencial</span>
+        <span class="project-power">6 kWp</span>
+      </div>
+      <h3>Vivienda unifamiliar en Reus</h3>
+      <p>Instalación solar con baterías de 15 kWh y paneles bifaciales de 610 W/panel. Sistema de autoconsumo total sin dependencia de la red eléctrica.</p>
+      <div class="project-tags">
+        <span class="tag">Baterías 15kWh</span>
+        <span class="tag">Bifaciales 610W</span>
+        <span class="tag">Sin red</span>
+      </div>
+    </div>
+
+    <!-- PROYECTO 3 -->
+    <div class="project-card" data-category="solar residencial baterias">
+      <div class="project-gallery">
+        <div class="gallery-slides" id="slides-3">
+          <div class="gallery-slide"><img src="proyecto3.jpg" alt="Vivienda Cambrils 1" onerror="this.parentElement.style.background='#1a1a0a'"></div>
+          <!-- <div class="gallery-slide"><img src="proyecto3b.jpg" alt="Vivienda Cambrils 2"></div> -->
+        </div>
+        <div class="gallery-nav">
+          <button class="gallery-btn" onclick="prevSlide('3')">‹</button>
+          <button class="gallery-btn" onclick="nextSlide('3')">›</button>
+        </div>
+        <div class="gallery-dots" id="dots-3"></div>
+        <span class="project-badge">9 kWp</span>
+      </div>
+      <div class="project-meta">
+        <span class="project-type">Residencial</span>
+        <span class="project-power">9 kWp</span>
+      </div>
+      <h3>Vivienda unifamiliar en Cambrils</h3>
+      <p>Sistema completo con baterías de 32 kWh, paneles de 600 W/panel, generador de 8,5 kW con arranque inteligente e inversor de 11 kW. Autonomía total de la red eléctrica.</p>
+      <div class="project-tags">
+        <span class="tag">Baterías 32kWh</span>
+        <span class="tag">Generador backup</span>
+        <span class="tag">600W/panel</span>
+      </div>
+    </div>
+
+    <!-- PROYECTO 4 -->
+    <div class="project-card" data-category="solar residencial baterias">
+      <div class="project-gallery">
+        <div class="gallery-slides" id="slides-4">
+          <div class="gallery-slide"><img src="proyecto4.jpg" alt="Vivienda La Selva del Camp 1" onerror="this.parentElement.style.background='#1a1a0a'"></div>
+          <!-- <div class="gallery-slide"><img src="proyecto4b.jpg" alt="Vivienda La Selva del Camp 2"></div> -->
+        </div>
+        <div class="gallery-nav">
+          <button class="gallery-btn" onclick="prevSlide('4')">‹</button>
+          <button class="gallery-btn" onclick="nextSlide('4')">›</button>
+        </div>
+        <div class="gallery-dots" id="dots-4"></div>
+        <span class="project-badge">10 kWp</span>
+      </div>
+      <div class="project-meta">
+        <span class="project-type">Residencial</span>
+        <span class="project-power">10 kWp</span>
+      </div>
+      <h3>Vivienda unifamiliar en La Selva del Camp</h3>
+      <p>Instalación de autoconsumo con baterías de 15 kWh, paneles de 600 W/panel, generador de 8,5 kW con arranque inteligente e inversor de 11 kW. Independencia total de la red.</p>
+      <div class="project-tags">
+        <span class="tag">Baterías 15kWh</span>
+        <span class="tag">Generador backup</span>
+        <span class="tag">11kW inversor</span>
+      </div>
+    </div>
+
+    <!-- PROYECTO 5 -->
+    <div class="project-card" data-category="solar residencial baterias">
+      <div class="project-gallery">
+        <div class="gallery-slides" id="slides-5">
+          <div class="gallery-slide"><img src="proyecto5.jpg" alt="Vivienda en Reus 2" onerror="this.parentElement.style.background='#1a1a0a'"></div>
+          <!-- <div class="gallery-slide"><img src="proyecto5.jpg" alt="Vivienda unifamiliar aislada en Reus"></div> -->
+        </div>
+        <div class="gallery-nav">
+          <button class="gallery-btn" onclick="prevSlide('5')">‹</button>
+          <button class="gallery-btn" onclick="nextSlide('5')">›</button>
+        </div>
+        <div class="gallery-dots" id="dots-5"></div>
+        <span class="project-badge">10 kWp</span>
+      </div>
+      <div class="project-meta">
+        <span class="project-type">Residencial</span>
+        <span class="project-power">10 kWp</span>
+      </div>
+      <h3>Vivienda unifamiliar aislada en Reus</h3>
+      <p>Instalación de autoconsumo con batería de 15 kWh, paneles de 630 W/panel bifaciales e inversor de 6 kW. Independencia total de la red.</p>
+      <div class="project-tags">
+        <span class="tag">Batería 15kWh</span>
+        <span class="tag">6kW inversor</span>
+      </div>
+    </div>
+
+    <!-- PROYECTO 6 -->
+  <div class="project-card" data-category="solar residencial baterias">
+    <div class="project-gallery">
+      <div class="gallery-slides" id="slides-6">
+        <div class="gallery-slide"><img src="proyecto6.jpg" alt="Instalación de baterias Prov de Zaragoza" onerror="this.parentElement.style.background='#1a1a0a'"></div>
+        <!-- <div class="gallery-slide"><img src="proyecto6.jpg" alt="Vivienda en Reus"></div> -->
+      </div>
+      <div class="gallery-nav">
+        <button class="gallery-btn" onclick="prevSlide('6')">‹</button>
+        <button class="gallery-btn" onclick="nextSlide('6')">›</button>
+      </div>
+      <div class="gallery-dots" id="dots-6"></div>
+      <span class="project-badge">64 kWh</span>
+    </div>
+    <div class="project-meta">
+      <span class="project-type">Residencial</span>
+      <span class="project-type">baterias</span>
+      <span class="project-power">64 kWh</span>
+    </div>
+    <h3>Instalación de baterias de 64kWh en Nonaspe, Zaragoza</h3>
+    <p>Instalación de baterías de 64 kWh para vivienda con una instalación previa y que ahora ya goza de una total independencia de la red, antes con ayuda de generador, ahora ya sin.</p>
+    <div class="project-tags">
+      <span class="tag">Baterías 64kWh</span>
+      <span class="tag">Generador backup</span>
+    </div>
+  </div>
+
+    <!-- PROYECTO 7 -->
+  <div class="project-card" data-category="solar residencial terreno">
+    <div class="project-gallery">
+      <div class="gallery-slides" id="slides-7">
+        <div class="gallery-slide"><img src="proyecto7.jpg" alt="Instalación de 4 paneles + inversor en Reus" onerror="this.parentElement.style.background='#1a1a0a'"></div>
+        <!-- <div class="gallery-slide"><img src="proyecto7.jpg" alt="Instalación de 4 paneles + inversor en Reus"></div> -->
+        <div class="gallery-slide"><img src="proyecto8.jpg" alt="4 paneles bifaciales 605W"></div>
+      </div>
+      <div class="gallery-nav">
+        <button class="gallery-btn" onclick="prevSlide('7')">‹</button>
+        <button class="gallery-btn" onclick="nextSlide('7')">›</button>
+      </div>
+      <div class="gallery-dots" id="dots-7"></div>
+      <span class="project-badge">64 kWh</span>
+    </div>
+    <div class="project-meta">
+      <span class="project-type"> con baterias</span>
+      <span class="project-power">16 kWh</span>
+    </div>
+    <h3>Instalación de 4 paneles con bateria de 16kWh en Reus </h3>
+    <p>Instalación de 4 paneles con bateria de 16kWh sin una instalación previa y que ahora ya goza de una total independencia.</p>
+    <div class="project-tags">
+      <span class="tag">Baterías 16kWh</span>
+    </div>
+  </div>  
+    
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2 class="reveal">¿Quieres un<br>proyecto <span style="color:var(--solar)">como estos?</span></h2>
+  <p class="reveal">Estudiamos tu caso y diseñamos la mejor solución solar para ti.</p>
+  <a href="https://wa.me/34644789916?text=Hola%2C%20me%20gustar%C3%ADa%20recibir%20m%C3%A1s%20informaci%C3%B3n%20sobre%20instalaciones%20solares.%20%2F%20Hola%2C%20m%27agradaria%20rebre%20m%C3%A9s%20informaci%C3%B3%20sobre%20instal%C2%B7lacions%20solars." class="btn-primary" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><img src="logo-arpam.png" alt="Arpam Solar"></div>
+  <div class="footer-links-list">
+    <a href="index.html">Inicio</a>
+    <a href="servicios.html">Servicios</a>
+    <a href="proyectos.html">Proyectos</a>
+    
+    <a href="privacidad.html">Privacidad</a>
+    <a href="terminos.html">Términos</a>
+    <a href="https://www.instagram.com/arpamsolar" target="_blank">Instagram</a>
+  </div>
+  <div class="footer-copy">© 2026 Arpam Solar · Energía solar</div>
+</footer>
+
+<script>
+
+  /* HAMBURGER MÓVIL */
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+    document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+  });
+  function closeMobileMenu() {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  /* CURSOR */
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.transform = `translate(${mx - 5}px, ${my - 5}px)`;
+  });
+  function animateRing() {
+    rx += (mx - rx) * 0.14; ry += (my - ry) * 0.14;
+    ring.style.transform = `translate(${rx - 18}px, ${ry - 18}px)`;
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  window.addEventListener('scroll', () => {
+    document.getElementById('header').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* GALERÍA */
+  const galleries = {};
+  function initGalleries() {
+    document.querySelectorAll('.project-gallery').forEach(gallery => {
+      const slidesEl = gallery.querySelector('.gallery-slides');
+      const id = slidesEl.id.replace('slides-', '');
+      const slides = slidesEl.querySelectorAll('.gallery-slide');
+      const dotsEl = document.getElementById(`dots-${id}`);
+      galleries[id] = { current: 0, total: slides.length };
+
+      // Crear dots
+      slides.forEach((_, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'dot' + (i === 0 ? ' active' : '');
+        dot.onclick = () => goTo(id, i);
+        dotsEl.appendChild(dot);
+      });
+
+      // Ocultar nav si solo hay una imagen
+      if (slides.length <= 1) {
+        const nav = gallery.querySelector('.gallery-nav');
+        if (nav) nav.style.display = 'none';
+        if (dotsEl) dotsEl.style.display = 'none';
+      }
+    });
+  }
+
+  function goTo(id, index) {
+    const g = galleries[id];
+    if (!g) return;
+    g.current = Math.max(0, Math.min(index, g.total - 1));
+    document.getElementById(`slides-${id}`).style.transform = `translateX(-${g.current * 100}%)`;
+    document.querySelectorAll(`#dots-${id} .dot`).forEach((d, i) => d.classList.toggle('active', i === g.current));
+  }
+  function nextSlide(id) { const g = galleries[id]; goTo(id, (g.current + 1) % g.total); }
+  function prevSlide(id) { const g = galleries[id]; goTo(id, (g.current - 1 + g.total) % g.total); }
+
+  /* FILTER */
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      document.querySelectorAll('.project-card').forEach(card => {
+        const cats = card.dataset.category || '';
+        const show = filter === 'all' || cats.includes(filter);
+        card.classList.toggle('hidden', !show);
+        if (show) setTimeout(() => card.classList.add('visible'), 50);
+      });
+    });
+  });
+
+  /* SCROLL REVEAL */
+  const revealEls = document.querySelectorAll('.reveal');
+  const revObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revObs.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => revObs.observe(el));
+
+  /* PROJECT CARDS REVEAL */
+  const cardObs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 120);
+        cardObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.project-card').forEach(el => cardObs.observe(el));
+
+  initGalleries();
+</script>
+
+
+<!-- WHATSAPP FLOTANTE -->
+<a href="https://wa.me/34644789916?text=Hola%2C%20me%20gustar%C3%ADa%20recibir%20m%C3%A1s%20informaci%C3%B3n%20sobre%20instalaciones%20solares.%20%2F%20Hola%2C%20m%27agradaria%20rebre%20m%C3%A9s%20informaci%C3%B3%20sobre%20instal%C2%B7lacions%20solars." class="whatsapp-float" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp">
+  <div class="wa-label">Hola, escríbenos 👋</div>
+  <div class="wa-btn">
+    <svg viewBox="0 0 32 32" fill="white" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16 2C8.268 2 2 8.268 2 16c0 2.52.658 4.883 1.81 6.93L2 30l7.278-1.787A13.94 13.94 0 0016 30c7.732 0 14-6.268 14-14S23.732 2 16 2zm0 25.5a11.45 11.45 0 01-5.824-1.587l-.418-.247-4.32 1.062 1.094-4.193-.272-.43A11.46 11.46 0 014.5 16C4.5 9.649 9.649 4.5 16 4.5S27.5 9.649 27.5 16 22.351 27.5 16 27.5zm6.29-8.617c-.344-.172-2.036-1.004-2.352-1.118-.316-.115-.547-.172-.777.172-.23.344-.892 1.118-1.093 1.348-.2.23-.402.259-.746.086-.344-.172-1.452-.535-2.766-1.707-1.022-.91-1.712-2.035-1.913-2.379-.2-.344-.021-.53.15-.701.155-.155.344-.402.516-.603.172-.2.23-.344.344-.573.115-.23.057-.43-.029-.603-.086-.172-.777-1.875-1.065-2.567-.28-.674-.565-.582-.777-.593l-.66-.011c-.23 0-.603.086-.919.43s-1.208 1.18-1.208 2.878 1.237 3.336 1.409 3.566c.172.23 2.436 3.72 5.903 5.213.825.356 1.469.569 1.972.728.829.263 1.584.226 2.18.137.665-.099 2.036-.833 2.323-1.636.287-.803.287-1.491.2-1.636-.085-.143-.316-.23-.66-.402z"/>
+    </svg>
+  </div>
+</a>
+
+<script src="config.js"></script>
+<script src="obras.js"></script>
+</body>
+</html>
