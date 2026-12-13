@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin · Arpam Solar</title><link rel="icon" href="icon-512.png">
+<style>body{margin:0;background:#060708;color:#eef1f5;font:15px/1.5 Arial,sans-serif;padding:30px 20px}main{max-width:640px;margin:0 auto}h1{font-weight:600;letter-spacing:1px}.l{height:22px}
+input,select,textarea,button{width:100%;box-sizing:border-box;background:#0d0f11;border:1px solid #2a2f35;color:#fff;padding:12px;margin:6px 0 14px;font:inherit}
+label{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#8d949c}button{background:linear-gradient(#f2f5f8,#aab2bc);color:#000;font-weight:700;cursor:pointer;border:0}
+.row{display:flex;gap:10px;align-items:center;border-bottom:1px solid #1d2126;padding:10px 0}.row span{flex:1}.row button{width:auto;padding:8px 14px;margin:0;background:#4a2020;color:#fff}#msg{color:#F5A623;min-height:22px}.hide{display:none}</style></head>
+<body><main><img class="l" src="logo-arpam.png" alt="Arpam Solar"><h1>Panel de obras</h1><p id="msg"></p>
+<form id="login"><label>Email</label><input id="em" type="email" required><label>Contraseña</label><input id="pw" type="password" required><button>Entrar</button></form>
+<div id="panel" class="hide"><form id="nova">
+<label>Tipo de obra</label><select name="cat"><option value="solar">Instalación solar</option><option value="cargadores">Cargador vehículo eléctrico</option></select>
+<label>Categoría (Residencial, Industrial...)</label><input name="tipo" placeholder="Residencial">
+<label>Título</label><input name="titulo" required placeholder="Vivienda unifamiliar en Reus">
+<label>Potencia / dato clave</label><input name="pot" placeholder="12 kWp · 22 kW · 64 kWh">
+<label>Descripción</label><textarea name="desc" rows="4"></textarea>
+<label>Etiquetas (separadas por comas)</label><input name="tags" placeholder="Baterías 15kWh, Autoconsumo">
+<label>Imágenes (puedes elegir varias)</label><input name="img" type="file" accept="image/*" multiple>
+<label>Reels de YouTube Shorts (un enlace por línea)</label><textarea name="reels" rows="2" placeholder="https://youtube.com/shorts/..."></textarea>
+<button>Publicar obra</button></form><h2>Obras subidas desde aquí</h2><div id="llista"></div></div></main>
+<script src="config.js"></script><script>
+const C=window.ARPAM,$=i=>document.getElementById(i),msg=t=>$('msg').textContent=t;let tok=sessionStorage.tok;
+const H=()=>tok?{apikey:C.key,Authorization:'Bearer '+tok}:{apikey:C.key};
+const shrink=f=>new Promise(ok=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(ok,'image/jpeg',.85)};i.src=URL.createObjectURL(f)});
+const sp=(s,x)=>s.split(x).map(t=>t.trim()).filter(Boolean);
+function show(){$('login').classList.add('hide');$('panel').classList.remove('hide');list()}
+$('login').onsubmit=async e=>{e.preventDefault();
+if(!C||/TU-PROYECTO|TU-CLAVE/.test(C.url+C.key))return msg('Falta rellenar config.js con la URL y la clave de Supabase.');
+msg('Entrando...');
+try{const r=await fetch(C.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value})});
+const d=await r.json();
+if(!r.ok)return msg('Error: '+(d.error_description||d.msg||d.message||r.status)+(d.error_code=='email_not_confirmed'?' (confirma el usuario en Supabase)':''));
+tok=sessionStorage.tok=d.access_token;msg('');show()}catch(err){msg('No se pudo conectar con Supabase. Revisa la URL de config.js.')}};
+$('nova').onsubmit=async e=>{e.preventDefault();const f=e.target,urls=[];msg('Subiendo...');
+for(const file of f.img.files){const b=await shrink(file),p=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg';
+const r=await fetch(`${C.url}/storage/v1/object/obras/${p}`,{method:'POST',headers:{...H(),'Content-Type':'image/jpeg'},body:b});if(!r.ok)return msg('Error subiendo una imagen (¿sesión caducada? recarga la página)');urls.push(`${C.url}/storage/v1/object/public/obras/${p}`)}
+const r=await fetch(C.url+'/rest/v1/obras',{method:'POST',headers:{...H(),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({categoria:f.cat.value,tipo:f.tipo.value,titulo:f.titulo.value,potencia:f.pot.value,descripcion:f.desc.value,etiquetas:sp(f.tags.value,','),imagenes:urls,reels:sp(f.reels.value,'\n')})});
+msg(r.ok?'✓ Obra publicada en la web':'Error al guardar');if(r.ok){f.reset();list()}};
+async function list(){const r=await fetch(C.url+'/rest/v1/obras?select=id,titulo,categoria&order=creado.desc',{headers:H()});if(r.status==401){sessionStorage.clear();return location.reload()}
+$('llista').innerHTML=(await r.json()).map(o=>`<div class="row"><span>${o.titulo} <small>(${o.categoria})</small></span><button onclick="del(${o.id})">Borrar</button></div>`).join('')}
+async function del(id){if(!confirm('Borrar aquesta obra?'))return;await fetch(C.url+'/rest/v1/obras?id=eq.'+id,{method:'DELETE',headers:H()});list()}
+if(tok)show();</script></body></html>
